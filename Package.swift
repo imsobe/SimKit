@@ -10,7 +10,11 @@ let package = Package(
   name: "SimKit",
   platforms: [.macOS(.v14)],
   products: [
-    .library(name: "SimKit", targets: ["SimKit"])
+    .library(name: "SimKit", targets: ["SimKit"]),
+    // The M13-native Metal viewer: opens an NSWindow rendering a sim's framebuffer
+    // IOSurface straight to a Metal layer (NO codec) for the review-os 'ios-native'
+    // transport. The zero-latency, glitch-impossible reference path.
+    .executable(name: "sim-metal", targets: ["SimMetal"]),
   ],
   targets: [
     .target(
@@ -23,6 +27,16 @@ let package = Package(
         .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
         .enableUpcomingFeature("InferIsolatedConformances"),
       ]
-    )
+    ),
+    .executableTarget(
+      name: "SimMetal",
+      dependencies: ["SimKit"],
+      path: "SimMetal",
+      swiftSettings: [
+        .swiftLanguageMode(.v6),
+        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+        .enableUpcomingFeature("InferIsolatedConformances"),
+      ]
+    ),
   ]
 )
